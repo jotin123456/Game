@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#10151c">
+<title>RUBIK ARENA — เล่นรูบิคผ่านกล้อง</title>
+<style>
+:root{--bg:#10151c;--panel:#19222d;--panel2:#202c39;--line:#344454;--text:#f4f7fb;--muted:#9aabba;--cyan:#5de1df;--gold:#ffca68;--red:#ff6d75}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% -20%,#263b4d 0,#10151c 55%);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
+header{padding:18px 16px 10px;display:flex;align-items:center;justify-content:space-between;max-width:1050px;margin:auto}
+.brand{font-weight:900;letter-spacing:2px;font-size:19px}.brand span{color:var(--cyan)}.tag{font-size:11px;color:var(--muted);border:1px solid var(--line);padding:5px 9px;border-radius:20px}
+main{max-width:1050px;margin:auto;padding:10px 14px 36px}.hero{text-align:center;padding:12px 0 18px}.eyebrow{color:var(--cyan);font-size:11px;letter-spacing:3px;font-weight:800}.hero h1{font-size:clamp(26px,6vw,42px);margin:7px 0 4px}.hero p{color:var(--muted);margin:0;font-size:13px}
+.modes{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:14px 0}.mode{border:1px solid var(--line);background:var(--panel);border-radius:14px;padding:13px 8px;text-align:left;color:var(--text);cursor:pointer;min-height:90px}.mode.active{border-color:var(--cyan);background:linear-gradient(145deg,#203b43,#192630);box-shadow:0 0 0 1px #5de1df33}.mode b{display:block;font-size:13px;margin-bottom:5px}.mode small{color:var(--muted);font-size:10px;line-height:1.4}.mode .num{font-size:19px;margin-bottom:3px}
+.layout{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(260px,.8fr);gap:14px}.panel{background:linear-gradient(160deg,#1b2632,#151d27);border:1px solid var(--line);border-radius:18px;padding:14px;min-width:0}.panel-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:11px}.panel-head h2{font-size:14px;margin:0}.status{font-size:10px;color:var(--gold);background:#46351b;padding:5px 8px;border-radius:20px}
+.camera-wrap{position:relative;overflow:hidden;border-radius:13px;background:#080d12;aspect-ratio:4/3;display:grid;place-items:center}.camera-wrap video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1);display:none}.camera-wrap video.on{display:block}.camera-wrap canvas{display:none}.camera-placeholder{position:absolute;text-align:center;color:var(--muted);padding:20px;font-size:13px}.camera-placeholder .camicon{font-size:38px;margin-bottom:8px}.guide{position:absolute;width:min(68%,260px);aspect-ratio:1;display:none;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);border:2px solid #ffffffaa;box-shadow:0 0 0 999px #0003;pointer-events:none}.guide.show{display:grid}.guide i{border:1px solid #ffffff99}.guide:after{content:"วางหน้ารูบิคให้อยู่ในกรอบ";position:absolute;bottom:-27px;left:50%;transform:translateX(-50%);white-space:nowrap;color:white;font-size:11px;text-shadow:0 1px 4px #000}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:11px}.btn{border:0;border-radius:11px;padding:11px 14px;font-weight:800;font-size:12px;cursor:pointer;background:var(--cyan);color:#102126}.btn.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--line)}.btn.gold{background:var(--gold);color:#282012}.btn:disabled{opacity:.4;cursor:not-allowed}
+.note{font-size:11px;color:var(--muted);line-height:1.55;margin:10px 2px 0}.side{display:flex;flex-direction:column;gap:12px}.metric{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #ffffff12;font-size:12px}.metric:last-child{border:0}.metric span{color:var(--muted)}.metric strong{font-variant-numeric:tabular-nums}.timer{font-size:36px;font-weight:900;letter-spacing:1px;text-align:center;padding:8px 0;color:var(--cyan);font-variant-numeric:tabular-nums}.scramble{font-family:ui-monospace,monospace;background:#0d141b;border:1px solid var(--line);border-radius:10px;padding:10px;font-size:12px;line-height:1.8;min-height:54px;word-break:break-word;color:#d9e6ef}.facegrid{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin-top:10px}.face{aspect-ratio:1;border-radius:5px;border:1px solid #ffffff44;background:#2b3540;display:grid;place-items:center;font-size:10px;color:#fff;text-shadow:0 1px 3px #000}.face.done{outline:2px solid var(--cyan);outline-offset:1px}.progress{height:6px;border-radius:10px;background:#0b1118;overflow:hidden;margin-top:9px}.progress div{height:100%;background:var(--cyan);width:0%;transition:width .2s}.result{font-size:12px;line-height:1.6;color:var(--muted);padding:10px;background:#101820;border-radius:10px;margin-top:10px;min-height:42px}.result.good{color:#8cf0c2}.result.bad{color:#ff9a9f}.howto{font-size:11px;color:var(--muted);line-height:1.7;padding-left:17px;margin:6px 0}.hidden{display:none!important}
+@media(max-width:720px){.layout{grid-template-columns:1fr}.modes{gap:6px}.mode{padding:10px 7px;min-height:85px}.mode b{font-size:11px}.mode small{font-size:9px}.side{display:grid;grid-template-columns:1fr 1fr}.side .panel:first-child{grid-column:1/-1}}
+@media(max-width:390px){main{padding-left:10px;padding-right:10px}.panel{padding:11px}.timer{font-size:30px}}
+</style>
+</head>
+<body>
+<header><div class="brand">RUBIK <span>ARENA</span></div><div class="tag">CAMERA CUBE TRACKER</div></header>
+<main>
+ <section class="hero"><div class="eyebrow">YOUR CUBE. YOUR CHALLENGE.</div><h1>สนามประลองรูบิค 3×3</h1><p>ใช้กล้องหน้าเพื่อตรวจสีรูบิค แล้วลงสนามในแบบที่คุณเลือก</p></section>
+ <section class="modes" aria-label="เลือกโหมด">
+  <button class="mode active" data-mode="level"><div class="num">🏆</div><b>ไต่เลเวล</b><small>แข่งกับ AI ผ่านด่านที่ยากขึ้น</small></button>
+  <button class="mode" data-mode="free"><div class="num">♾️</div><b>อิสระ</b><small>เล่นได้ตามใจ พร้อมจับเวลา</small></button>
+  <button class="mode" data-mode="comp"><div class="num">⏱️</div><b>แข่งขันจริง</b><small>รับสแครมเบิลและจับเวลา</small></button>
+ </section>
+ <div class="layout">
+  <section class="panel">
+   <div class="panel-head"><h2>📷 กล้องตรวจจับรูบิค</h2><span class="status" id="camStatus">ยังไม่เปิดกล้อง</span></div>
+   <div class="camera-wrap">
+    <video id="video" playsinline autoplay muted></video><canvas id="sampleCanvas"></canvas>
+    <div class="camera-placeholder" id="placeholder"><div class="camicon">📸</div><b>เปิดกล้องหน้าเพื่อเริ่มต้น</b><br>ถือรูบิคให้เห็นเต็มหน้าในกรอบ</div>
+    <div class="guide" id="guide"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+   </div>
+   <div class="actions"><button class="btn" id="cameraBtn">เปิดกล้องหน้า</button><button class="btn secondary" id="captureBtn" disabled>สแกนหน้านี้</button><button class="btn secondary" id="resetScanBtn">ล้างการสแกน</button></div>
+   <p class="note">วิธีสแกน: เปิดกล้อง → หันรูบิคทีละด้านให้ตรงกรอบ → กด “สแกนหน้านี้” ให้ครบ 6 ด้าน (U, R, F, D, L, B) โดยพยายามคงตำแหน่งช่องสีให้อยู่ในกรอบ</p>
+   <div class="panel-head" style="margin-top:15px"><h2>สถานะการสแกน 6 ด้าน</h2><span id="scanCount" class="status">0 / 6</span></div>
+   <div class="facegrid" id="faceGrid"></div><div class="progress"><div id="progress"></div></div>
+   <div class="result" id="scanResult">รอการสแกน — ระบบจะตรวจว่ามีสีครบ 6 สีและมี 9 ช่องต่อสีหรือไม่</div>
+  </section>
+  <aside class="side">
+   <section class="panel">
+    <div class="panel-head"><h2 id="modeTitle">🏆 โหมดไต่เลเวล</h2><span class="status" id="levelLabel">LEVEL 1</span></div>
+    <div class="timer" id="timer">00:00.00</div>
+    <div class="metric"><span>สถานะรูบิค</span><strong id="cubeState">ยังไม่สแกน</strong></div>
+    <div class="metric"><span>คู่แข่ง AI</span><strong id="aiTime">00:45.00</strong></div>
+    <div class="metric"><span>ผลการแข่งขัน</span><strong id="matchState">รอเริ่ม</strong></div>
+    <div class="actions"><button class="btn gold" id="startBtn">เริ่มจับเวลา</button><button class="btn secondary" id="stopBtn" disabled>หยุด</button></div>
+   </section>
+   <section class="panel">
+    <div class="panel-head"><h2>🎲 สแครมเบิล</h2><button class="btn secondary" id="newScramble" style="padding:6px 9px">สุ่มใหม่</button></div>
+    <div class="scramble" id="scramble">กด “สุ่มใหม่” เพื่อสร้างโจทย์การแข่งขัน</div>
+    <p class="note">โหมดแข่งขันจริง: ทำตามชุดหมุนนี้บนรูบิคก่อนเริ่มจับเวลา</p>
+   </section>
+   <section class="panel">
+    <div class="panel-head"><h2>🧠 วิธีใช้งาน</h2></div>
+    <ol class="howto"><li>สแกนครบ 6 ด้านเพื่อเช็กจำนวนสี</li><li>ถ้ารูบิคยังไม่มั่ว ให้หมุนตามสแครมเบิล</li><li>กดเริ่ม แล้วแก้รูบิคจริงในมือ</li><li>สแกนทั้ง 6 ด้านอีกครั้ง ระบบจะตรวจว่าหน้าแต่ละด้านเป็นสีเดียวกันหรือไม่</li></ol>
+   </section>
+  </aside>
+ </div>
+</main>
+<script>
+(()=> {
+const $=id=>document.getElementById(id);
+const video=$('video'), canvas=$('sampleCanvas'), ctx=canvas.getContext('2d',{willReadFrequently:true});
+const faceNames=['U','R','F','D','L','B'], faces={};
+let stream=null, mode='level', started=false, startAt=0, elapsed=0, tick=null, level=1, scramble='', scanValid=false, isSolved=false;
+const colors={white:'#f2f1e8',yellow:'#f5d328',red:'#e33c35',orange:'#f28b27',blue:'#286bd6',green:'#24a65a'};
+function renderFaces(){ $('faceGrid').innerHTML=faceNames.map(f=>`<div class="face ${faces[f]?'done':''}" title="${f}" style="${faces[f]?'background:'+colors[faces[f][4]]:''}">${f}</div>`).join('');let n=faceNames.filter(f=>faces[f]).length;$('scanCount').textContent=n+' / 6';$('progress').style.width=(n/6*100)+'%';}
+function fmt(ms){let t=Math.max(0,ms),m=Math.floor(t/60000),s=Math.floor(t/1000)%60,c=Math.floor(t%1000/10);return String(m).padStart(2,'0')+':'+String(s).padStart(2,'0')+'.'+String(c).padStart(2,'0')}
+function setResult(msg,kind=''){ $('scanResult').textContent=msg;$('scanResult').className='result '+kind;}
+async function openCamera(){
+ try{
+  if(!navigator.mediaDevices?.getUserMedia) throw new Error('เบราว์เซอร์ไม่อนุญาตกล้องในหน้านี้ กรุณาเปิดไฟล์ผ่านเว็บไซต์ HTTPS (ไม่ใช่หน้าพรีวิว/ตัวดูไฟล์) แล้วอนุญาตสิทธิ์กล้อง');
+  stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:1280},height:{ideal:960}},audio:false});
+  video.srcObject=stream;await video.play();video.classList.add('on');$('placeholder').classList.add('hidden');$('guide').classList.add('show');$('cameraBtn').textContent='ปิดกล้อง';$('captureBtn').disabled=false;$('camStatus').textContent='กล้องพร้อมใช้งาน';
+ }catch(e){let reason=e.name==='NotAllowedError'?'คุณปฏิเสธสิทธิ์กล้อง: ไปที่การตั้งค่าเว็บไซต์แล้วอนุญาต Camera':e.name==='NotFoundError'?'ไม่พบกล้องหน้าในอุปกรณ์':e.name==='NotReadableError'?'กล้องกำลังถูกใช้งานโดยแอปอื่น กรุณาปิดแอปที่ใช้กล้อง':e.message;setResult('เปิดกล้องไม่สำเร็จ: '+reason+' — ต้องเปิดผ่าน HTTPS และอนุญาตสิทธิ์กล้อง','bad');$('camStatus').textContent='เปิดกล้องไม่ได้';}
+}
+function closeCamera(){if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;video.srcObject=null;video.classList.remove('on');$('placeholder').classList.remove('hidden');$('guide').classList.remove('show');$('cameraBtn').textContent='เปิดกล้องหน้า';$('captureBtn').disabled=true;$('camStatus').textContent='ปิดกล้อง';}
+function classify(r,g,b){
+ let max=Math.max(r,g,b),min=Math.min(r,g,b),d=max-min,h=0,s=max===0?0:d/max*100,v=max/255*100;
+ if(s<23&&v>48)return 'white';
+ if(v<22)return 'unknown';
+ h=Math.atan2(Math.sqrt(3)*(g-b),2*r-g-b)*180/Math.PI;if(h<0)h+=360;
+ if(h<13||h>=345)return 'red';
+ if(h<42)return 'orange';
+ if(h<75)return 'yellow';
+ if(h<170)return 'green';
+ if(h<265)return 'blue';
+ return 'red';
+}
+function sampleFace(){
+ if(!stream||video.readyState<2){setResult('กล้องยังไม่พร้อม','bad');return}
+ const w=video.videoWidth,h=video.videoHeight;canvas.width=w;canvas.height=h;ctx.drawImage(video,0,0,w,h);
+ // Match the centered square guide. Sample inner 42% of each cell to avoid borders.
+ const size=Math.min(w,h)*.68,left=(w-size)/2,top=(h-size)/2,cell=size/3,arr=[];
+ for(let row=0;row<3;row++)for(let col=0;col<3;col++){
+  let x=left+(col+.5)*cell,y=top+(row+.5)*cell,rad=cell*.16;
+  const data=ctx.getImageData(Math.round(x-rad),Math.round(y-rad),Math.max(1,Math.round(rad*2)),Math.max(1,Math.round(rad*2))).data;
+  let rr=0,gg=0,bb=0,n=0;for(let i=0;i<data.length;i+=4){rr+=data[i];gg+=data[i+1];bb+=data[i+2];n++}
+  arr.push(classify(rr/n,gg/n,bb/n));
+ }
+ if(arr.includes('unknown')){setResult('อ่านสีไม่ชัด ลองเพิ่มแสงและจัดรูบิคให้อยู่ในกรอบ','bad');return}
+ let center=arr[4], face=faceNames.find(f=>!faces[f]);
+ if(!face){face=prompt('เลือกด้านที่กำลังสแกน: U, R, F, D, L หรือ B','U')?.toUpperCase();}
+ if(!faceNames.includes(face)){setResult('เลือกด้านไม่ถูกต้อง','bad');return}
+ faces[face]=arr;renderFaces();$('cubeState').textContent='สแกน '+Object.keys(faces).length+'/6';
+ if(Object.keys(faces).length===6)validateCube();else setResult('บันทึกด้าน '+face+' แล้ว — หันรูบิคไปอีกด้านและสแกนต่อ');
+}
+function validateCube(){
+ const all=faceNames.flatMap(f=>faces[f]||[]),counts={};all.forEach(c=>counts[c]=(counts[c]||0)+1);
+ const used=new Set(faceNames.map(f=>faces[f][4]));
+ const six=Object.keys(counts).length===6&&Object.values(counts).every(n=>n===9)&&used.size===6;
+ if(!six){scanValid=false;isSolved=false;$('cubeState').textContent='สีไม่ครบ';setResult('ตรวจไม่ผ่าน: ต้องมี 6 สี สีละ 9 ช่อง และสีตรงกลางทั้ง 6 ด้านต้องไม่ซ้ำกัน ลองสแกนใหม่ในแสงที่สว่างขึ้น','bad');return}
+ scanValid=true;isSolved=faceNames.every(f=>faces[f].every(c=>c===faces[f][4]));
+ $('cubeState').textContent=isSolved?'แก้เสร็จแล้ว ✓':'รูบิคถูกสับแล้ว';
+ if(isSolved){setResult('ยินดีด้วย! ตรวจพบว่ารูบิคแก้เสร็จแล้ว 🎉','good');if(started)finish();}
+ else setResult('ตรวจผ่าน: พบรูบิค 6 สี สีละ 9 ช่อง และยังไม่อยู่ในสถานะแก้เสร็จ พร้อมเล่น!','good');
+}
+function resetScan(){faceNames.forEach(f=>delete faces[f]);scanValid=false;isSolved=false;renderFaces();$('cubeState').textContent='ยังไม่สแกน';setResult('ล้างข้อมูลแล้ว — เริ่มสแกนทั้ง 6 ด้านใหม่');}
+function makeScramble(){const moves=['R','L','U','D','F','B'],suffs=["","\\'","2"];let out=[],last='';for(let i=0;i<20;i++){let m;do{m=moves[Math.floor(Math.random()*6)]}while(m===last);last=m;out.push(m+suffs[Math.floor(Math.random()*3)])}scramble=out.join(' ');$('scramble').textContent=scramble;}
+function setMode(m){mode=m;document.querySelectorAll('.mode').forEach(b=>b.classList.toggle('active',b.dataset.mode===m));$('modeTitle').textContent=m==='level'?'🏆 โหมดไต่เลเวล':m==='free'?'♾️ โหมดอิสระ':'⏱️ โหมดแข่งขันจริง';$('levelLabel').textContent=m==='level'?'LEVEL '+level:m==='free'?'FREE PLAY':'WCA STYLE';$('aiTime').parentElement.classList.toggle('hidden',m!=='level');$('scramble').parentElement.parentElement.classList.toggle('hidden',m==='free');$('matchState').textContent='รอเริ่ม';$('timer').textContent='00:00.00';}
+function start(){if(started)return;if(mode!=='free'&&!scanValid){setResult('กรุณาสแกนรูบิคให้ครบ 6 ด้านและตรวจผ่านก่อนเริ่ม','bad');return}
+ if(mode==='comp'&&isSolved){setResult('รูบิคยังแก้เสร็จอยู่! ทำตามสแครมเบิลก่อนเริ่มจับเวลา','bad');return}
+ started=true;startAt=Date.now()-elapsed;$('startBtn').disabled=true;$('stopBtn').disabled=false;$('matchState').textContent='กำลังแข่ง';tick=setInterval(()=>{$('timer').textContent=fmt(Date.now()-startAt);if(mode==='level'&&Date.now()-startAt>aiTarget()){finish(false)}},30);
+}
+function aiTarget(){return Math.max(8000,45000-(level-1)*2500)}
+function finish(solved=isSolved){if(!started)return;elapsed=Date.now()-startAt;clearInterval(tick);started=false;$('timer').textContent=fmt(elapsed);$('startBtn').disabled=false;$('stopBtn').disabled=true;
+ if(solved){$('matchState').textContent='ชนะ!';if(mode==='level'){level++;$('levelLabel').textContent='LEVEL '+level;$('aiTime').textContent=fmt(aiTarget())}setResult('แก้รูบิคสำเร็จในเวลา '+fmt(elapsed)+'!','good')}
+ else{$('matchState').textContent='หมดเวลา';setResult('AI ทำเวลาได้ก่อน! ลองอีกครั้งเพื่อผ่านด่านนี้','bad')}
+}
+function stop(){if(!started)return;elapsed=Date.now()-startAt;clearInterval(tick);started=false;$('timer').textContent=fmt(elapsed);$('startBtn').disabled=false;$('stopBtn').disabled=true;$('matchState').textContent='หยุดชั่วคราว'}
+$('cameraBtn').addEventListener('click',()=>stream?closeCamera():openCamera());
+$('captureBtn').addEventListener('click',sampleFace);$('resetScanBtn').addEventListener('click',resetScan);
+$('newScramble').addEventListener('click',makeScramble);$('startBtn').addEventListener('click',start);$('stopBtn').addEventListener('click',stop);
+document.querySelectorAll('.mode').forEach(b=>b.addEventListener('click',()=>setMode(b.dataset.mode)));
+renderFaces();makeScramble();setMode('level');
+})();
+</script>
+</body></html>
